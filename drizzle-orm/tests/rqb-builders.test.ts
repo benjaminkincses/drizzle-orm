@@ -69,28 +69,19 @@ const buildFilter = <TTable extends Table>(table: TTable, filter: TableFilter<TT
 };
 
 describe('Filters', () => {
-	test('No shortcuts for object-type data', () => {
-		try {
-			buildFilter(table, {
-				// @ts-expect-error
-				date: new Date(),
-			});
-			buildFilter(table, {
-				date: sql.placeholder('date'),
-			});
-			buildFilter(table, {
-				date: {
-					eq: new Date(),
-				},
-			});
-			buildFilter(table, {
-				date: {
-					eq: sql.placeholder('date'),
-				},
-			});
-		} catch {
-			return;
-		}
+	test('Date shorthand is an eq shortcut', () => {
+		const at = new Date('2026-01-01T00:00:00.000Z');
+		expect(buildFilter(table, {
+			date: at,
+		})).toStrictEqual(and(eq(table.date, at)));
+		expect(buildFilter(table, {
+			date: sql.placeholder('date'),
+		})).toStrictEqual(and(eq(table.date, sql.placeholder('date'))));
+		expect(buildFilter(table, {
+			date: {
+				eq: at,
+			},
+		})).toStrictEqual(and(eq(table.date, at)));
 	});
 
 	test('eq shortcut', () => {
