@@ -8,7 +8,7 @@ export interface PgEnumObject<TValues extends object> {
 	(name?: string): PgEnumObjectColumnBuilder<TValues>;
 
 	readonly enumName: string;
-	readonly enumValues: [string, ...string[]];
+	readonly enumValues: EnumObjectValues<TValues>;
 	readonly schema: string | undefined;
 	/** @internal */
 	[isPgEnumSym]: true;
@@ -21,7 +21,7 @@ export class PgEnumObjectColumnBuilder<
 	data: TValues[keyof TValues];
 	enumValues: EnumObjectValues<TValues>;
 	driverParam: string;
-}, { enum: PgEnumObject<any> }> {
+}, { enum: PgEnumObject<TValues> }> {
 	static override readonly [entityKind]: string = 'PgEnumObjectColumnBuilder';
 
 	constructor(name: string, enumInstance: PgEnumObject<any>) {
@@ -45,7 +45,7 @@ export class PgEnumObjectColumn<TValues extends object> extends PgColumn<'string
 	override readonly codec = 'enum';
 
 	readonly enum: PgEnumObject<TValues>;
-	override readonly enumValues: [string, ...string[]];
+	override readonly enumValues: EnumObjectValues<TValues>;
 
 	constructor(
 		table: PgTable<any>,
@@ -173,7 +173,7 @@ export function pgEnumObjectWithSchema<T extends object>(
 		(name?: string): PgEnumObjectColumnBuilder<T> => new PgEnumObjectColumnBuilder(name ?? '', enumInstance),
 		{
 			enumName,
-			enumValues: Object.values(values) as [string, ...string[]],
+			enumValues: Object.values(values) as EnumObjectValues<T>,
 			schema,
 			[isPgEnumSym]: true,
 		} as const,

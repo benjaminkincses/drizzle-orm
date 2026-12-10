@@ -642,6 +642,35 @@ export const newYorkersWithSubquery2 = pgMaterializedView('new_yorkers_with_sq_m
 }
 
 {
+	enum Status {
+		OPEN = 'open',
+		DONE = 'done',
+	}
+
+	const eObj = pgEnum('test_obj', Status);
+	const test = pgTable('test_obj', {
+		col1: eObj('col1'),
+	});
+
+	// The object overload's enumValues must carry the enum's values, not
+	// string. Checked at value level: conditional types on enum types do
+	// not behave like assignability, so assertions use assignments.
+	type ObjValues = (typeof eObj.enumValues)[number];
+	type ColObjValues = (typeof test.col1.enumValues)[number];
+	type IsString<T> = string extends T ? true : false;
+	type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+	Expect<Equal<IsString<ObjValues>, false>>;
+	Expect<Equal<IsString<ColObjValues>, false>>;
+
+	const _goodObj: ObjValues = Status.OPEN;
+	const _goodCol: ColObjValues = Status.DONE;
+	// @ts-expect-error 'anything' is not one of the enum values
+	const _badObj: ObjValues = 'anything';
+	// @ts-expect-error 'anything' is not one of the enum values
+	const _badCol: ColObjValues = 'anything';
+}
+
+{
 	const testSchema = pgSchema('test');
 
 	const e1 = pgEnum('test', ['a', 'b', 'c']);
